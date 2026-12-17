@@ -1,5 +1,12 @@
 # Changelog — Auto Click
 
+## [1.0.2] — 2026-12-17
+
+- Mini widget: janela reduzida para 125×86 (30% do tamanho da 1.0.1).
+- Layout mínimo: cabeçalho compacto (logo + título), campo de intervalo com "ms" e setas ▲▼, e botão principal "Ligar (F6)" / "Desligar (F6)".
+- Fontes, bordas, setas e botão adaptados para o tamanho reduzido.
+- Contorno da largura mínima do Windows via `WM_GETMINMAXINFO`.
+
 ## [1.0.1] — 2026-12-17
 
 - Interface compacta (416×288): mantém apenas o cabeçalho, o cartão de intervalo e o botão principal.
