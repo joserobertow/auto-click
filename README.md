@@ -16,6 +16,7 @@ Baixe o executável na página de releases:
 2. Escolha o **intervalo entre cliques** em milissegundos (`1000 ms = 1 segundo`, mínimo `10 ms`). Use as setas ▲▼ (passo de 100 ms) ou digite o valor.
 3. Posicione o cursor onde deseja clicar e clique em **▶ Ligar** — ou aperte **F6** de qualquer janela/programa.
 4. Para parar, clique em **⏹ Desligar** ou aperte **F6** novamente.
+5. Para fechar, clique com o **botão direito** na janela → **Fechar** (ou use `Alt+F4`).
 
 O clique é enviado para a **posição atual do cursor**; o app não move o mouse. Se o cursor estiver em cima da própria janela do Auto Click, ele **não clica** (proteção para não acionar os próprios botões).
 
@@ -24,10 +25,9 @@ O clique é enviado para a **posição atual do cursor**; o app não move o mous
 - **Clique só do botão esquerdo** (pressiona e solta), sem deslocar o cursor.
 - **Atalho global F6** para ligar/desligar com qualquer programa em foco.
 - **Intervalo ajustável ao vivo** (10 ms a 600.000 ms), com formatação pt-BR (`1.000`).
-- **Contador de cliques** e barra de status (parado / clicando).
-- Opção **“Manter esta janela sempre no topo”**.
-- Interface própria: janela 420×620 sem borda, cantos arredondados, logo/ícone personalizado, botão em gradiente (verde ligar / vermelho desligar), cartão de intervalo estilizado.
-- Arrastar pela barra de título, cabeçalho ou rodapé.
+- Interface compacta: janela 416×288 sem borda, cantos arredondados, logo/ícone personalizado, botão em gradiente (verde ligar / vermelho desligar) e cartão de intervalo estilizado.
+- Arrastar pela janela (cabeçalho ou cartão).
+- Menu de contexto (botão direito): **Manter sempre no topo**, **Minimizar** e **Fechar**.
 - **Não move o mouse** e ignora cliques quando o cursor está sobre a janela do app.
 
 ## Tecnologia
@@ -57,11 +57,11 @@ O executável gerado é `publish\AutoClick.exe` (distribuído na release como `A
 .
 ├── AutoClick.csproj       # projeto .NET 8 WinForms (gera AutoClick.exe)
 ├── Program.cs             # ponto de entrada (DPI, estilos visuais)
-├── MainForm.cs            # janela sem borda, layout 420x620, lógica do clique, F6, intervalo
+├── MainForm.cs            # janela compacta sem borda 416x288, lógica do clique, F6, intervalo e menu de contexto
 ├── MouseHelper.cs         # SendInput (clique esquerdo) + detecção de cursor sobre o próprio app
-├── Desenho.cs             # paleta de cores, caminhos arredondados, mouse vetorial, ícone mini
-├── ControlesVisuais.cs    # cartão arredondado, logo 52px, botões da barra de título, botão seta
-├── ControlesDados.cs      # campo de intervalo, barra de status, checkbox verde
+├── Desenho.cs             # paleta de cores, caminhos arredondados e mouse vetorial
+├── ControlesVisuais.cs    # cartão arredondado, logo 52px e botão seta
+├── ControlesDados.cs      # campo de intervalo estilizado
 ├── BotaoGradiente.cs      # botão principal em gradiente (Ligar/Desligar) com halo e ícone
 ├── app.ico / app.png      # ícone do executável/janela e logo exibido no cabeçalho
 ├── README.md
