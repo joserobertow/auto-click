@@ -1,0 +1,7 @@
+# Build .NET
+bin/
+obj/
+publish/
+*.user
+.vscode/
+.idea/
