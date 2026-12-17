@@ -2,35 +2,7 @@ using System.Drawing.Drawing2D;
 
 namespace AutoClick;
 
-/// <summary>Cartão branco com cantos arredondados e borda suave.</summary>
-internal sealed class PainelCartao : Control
-{
-    public float Raio { get; set; } = 14f;
-    public Color CorFundo { get; set; } = Color.White;
-    public Color CorBorda { get; set; } = Cores.BordaCartao;
-
-    public PainelCartao()
-    {
-        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
-            | ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor, true);
-        BackColor = Color.Transparent;
-    }
-
-    protected override void OnPaint(PaintEventArgs e)
-    {
-        var g = e.Graphics;
-        g.SmoothingMode = SmoothingMode.AntiAlias;
-        g.PixelOffsetMode = PixelOffsetMode.HighQuality;
-        var r = new RectangleF(0.5f, 0.5f, Width - 1f, Height - 1f);
-        using var path = Desenho.Arredondado(r, Raio);
-        using var pincel = new SolidBrush(CorFundo);
-        g.FillPath(pincel, path);
-        using var caneta = new Pen(CorBorda, 1f);
-        g.DrawPath(caneta, path);
-    }
-}
-
-/// <summary>Logo 52x52 do cabeçalho: quadrado verde em gradiente com mouse branco e selo de play.</summary>
+/// <summary>Logo do cabeçalho: quadrado verde em gradiente com mouse branco e selo de play.</summary>
 internal sealed class LogoAutoClick : Control
 {
     public LogoAutoClick()
@@ -54,7 +26,8 @@ internal sealed class LogoAutoClick : Control
         var estado = g.Save();
         g.TranslateTransform(13f * s, 13f * s);
         g.ScaleTransform(1.0833f * s, 1.0833f * s);
-        using (var caneta = new Pen(Color.White, 1.6f) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
+        var espessura = s < 0.5f ? 1.6f * (0.5f / s) : 1.6f;
+        using (var caneta = new Pen(Color.White, espessura) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
             Desenho.Mouse(g, caneta, 3.5f, 2.5f, 9f, 19f, 4.5f, true);
         using (var branco = new SolidBrush(Color.White))
             g.FillEllipse(branco, 13.2f, 11.2f, 8.6f, 8.6f);
@@ -69,6 +42,7 @@ internal sealed class BotaoSeta : Control
 {
     private bool _hover, _pressionado;
     public bool ParaCima { get; set; }
+    public bool Compacto { get; set; }
 
     public BotaoSeta()
     {
@@ -89,17 +63,21 @@ internal sealed class BotaoSeta : Control
         var g = e.Graphics;
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.PixelOffsetMode = PixelOffsetMode.HighQuality;
-        var r = new RectangleF(0.5f, 0.5f, Width - 1f, Height - 1f);
-        using var path = Desenho.Arredondado(r, 5f);
+        var margem = Compacto ? 0.4f : 0.5f;
+        var r = new RectangleF(margem, margem, Width - margem * 2, Height - margem * 2);
+        using var path = Desenho.Arredondado(r, Compacto ? 3f : 5f);
         using (var fundo = new SolidBrush(_pressionado ? Color.FromArgb(226, 232, 229) : _hover ? Color.FromArgb(238, 242, 240) : Color.FromArgb(250, 251, 250)))
             g.FillPath(fundo, path);
-        using (var borda = new Pen(Cores.BordaInput, 1f))
+        using (var borda = new Pen(Cores.BordaInput, Compacto ? 0.8f : 1f))
             g.DrawPath(borda, path);
-        using var caneta = new Pen(Cores.TextoSuave, 2f) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round };
+        using var caneta = new Pen(Cores.TextoSuave, Compacto ? 1.3f : 2f) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round };
         float cx = Width / 2f, cy = Height / 2f;
+        var dx = Compacto ? 2.6f : 3.5f;
+        var dy = Compacto ? 1.2f : 1.6f;
+        var dy2 = Compacto ? 1.4f : 1.8f;
         if (ParaCima)
-            g.DrawLines(caneta, new[] { new PointF(cx - 3.5f, cy + 1.6f), new PointF(cx, cy - 1.8f), new PointF(cx + 3.5f, cy + 1.6f) });
+            g.DrawLines(caneta, new[] { new PointF(cx - dx, cy + dy), new PointF(cx, cy - dy2), new PointF(cx + dx, cy + dy) });
         else
-            g.DrawLines(caneta, new[] { new PointF(cx - 3.5f, cy - 1.6f), new PointF(cx, cy + 1.8f), new PointF(cx + 3.5f, cy - 1.6f) });
+            g.DrawLines(caneta, new[] { new PointF(cx - dx, cy - dy), new PointF(cx, cy + dy2), new PointF(cx + dx, cy - dy) });
     }
 }
