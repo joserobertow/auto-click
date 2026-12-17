@@ -7,6 +7,19 @@ internal sealed class EntradaNumero : Control
 {
     public TextBox Campo { get; } = new();
     private bool _foco;
+    private bool _compacto;
+
+    public bool Compacto
+    {
+        get => _compacto;
+        set
+        {
+            _compacto = value;
+            Campo.Font = new Font("Segoe UI", _compacto ? 9f : 11.25f, FontStyle.Bold);
+            PosicionarCampo();
+            Invalidate();
+        }
+    }
 
     public EntradaNumero()
     {
@@ -29,8 +42,10 @@ internal sealed class EntradaNumero : Control
     private void PosicionarCampo()
     {
         var altura = Campo.PreferredHeight;
-        var largura = Math.Max(20, Width - 24);
-        Campo.SetBounds(12, Math.Max(0, (Height - altura) / 2), largura, altura);
+        var padEsq = _compacto ? 6 : 12;
+        var padDir = _compacto ? 5 : 12;
+        var largura = Math.Max(20, Width - padEsq - padDir);
+        Campo.SetBounds(padEsq, Math.Max(0, (Height - altura) / 2), largura, altura);
     }
 
     protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); PosicionarCampo(); }
@@ -41,15 +56,19 @@ internal sealed class EntradaNumero : Control
         var g = e.Graphics;
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.PixelOffsetMode = PixelOffsetMode.HighQuality;
-        var r = new RectangleF(0.75f, 0.75f, Width - 1.5f, Height - 1.5f);
-        using var path = Desenho.Arredondado(r, 9f);
+        var margem = _compacto ? 0.6f : 0.75f;
+        var raio = _compacto ? 6f : 9f;
+        var r = new RectangleF(margem, margem, Width - margem * 2, Height - margem * 2);
+        using var path = Desenho.Arredondado(r, raio);
         using (var branco = new SolidBrush(Color.White)) g.FillPath(branco, path);
-        using (var caneta = new Pen(_foco ? Cores.Foco : Cores.BordaInput, _foco ? 1.8f : 1.4f))
+        var espessura = _foco ? (_compacto ? 1.5f : 1.8f) : (_compacto ? 1.2f : 1.4f);
+        using (var caneta = new Pen(_foco ? Cores.Foco : Cores.BordaInput, espessura))
             g.DrawPath(caneta, path);
         if (_foco)
         {
-            using var p2 = Desenho.Arredondado(RectangleF.Inflate(r, -1.5f, -1.5f), 8f);
-            using var brilho = new Pen(Color.FromArgb(45, Cores.Foco), 3f);
+            var recuo = _compacto ? 1f : 1.5f;
+            using var p2 = Desenho.Arredondado(RectangleF.Inflate(r, -recuo, -recuo), raio - recuo);
+            using var brilho = new Pen(Color.FromArgb(_compacto ? 65 : 45, Cores.Foco), _compacto ? 1.6f : 3f);
             g.DrawPath(brilho, p2);
         }
     }
