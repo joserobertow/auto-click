@@ -7,13 +7,14 @@ public sealed class MainForm : Form
 {
     private static readonly CultureInfo CulturaBr = new("pt-BR");
 
-    private const int Largura = 416;
-    private const int Altura = 288;
+    private const int Largura = 125;
+    private const int Altura = 86;
     private const int MinIntervalo = 10;
     private const int MaxIntervalo = 600000;
     private const int PassoIntervalo = 100;
     private const int HOTKEY_ID = 1;
     private const int WM_HOTKEY = 0x0312;
+    private const int WM_GETMINMAXINFO = 0x0024;
     private const int VK_F6 = 0x75;
 
     private readonly EntradaNumero _entrada = new();
@@ -73,41 +74,22 @@ public sealed class MainForm : Form
         MouseDown += (_, e) => ArrastarJanela(e);
 
         // ----- Cabeçalho -----
-        var logo = new LogoAutoClick { Location = new Point(16, 16), Size = new Size(52, 52) };
+        var logo = new LogoAutoClick { Location = new Point(7, 5), Size = new Size(16, 16) };
         logo.MouseDown += (_, e) => ArrastarJanela(e);
         Controls.Add(logo);
 
         var lblTitulo = new Label
         {
-            Text = "Auto Click", Location = new Point(80, 15), AutoSize = true,
-            Font = new Font("Segoe UI", 14.25f, FontStyle.Bold), ForeColor = Cores.TextoEscuro, BackColor = Color.Transparent
+            Text = "Auto Click", Location = new Point(27, 4), AutoSize = true,
+            Font = new Font("Segoe UI", 9.75f, FontStyle.Bold), ForeColor = Cores.TextoEscuro, BackColor = Color.Transparent
         };
         lblTitulo.MouseDown += (_, e) => ArrastarJanela(e);
         Controls.Add(lblTitulo);
 
-        var lblSub = new Label
-        {
-            Text = "Clique automático com o botão esquerdo do mouse", Location = new Point(81, 46), AutoSize = true,
-            Font = new Font("Segoe UI", 9.4f), ForeColor = Cores.TextoSuave, BackColor = Color.Transparent
-        };
-        lblSub.MouseDown += (_, e) => ArrastarJanela(e);
-        Controls.Add(lblSub);
-
-        // ----- Cartão do intervalo -----
-        var card = new PainelCartao { Location = new Point(16, 84), Size = new Size(384, 110) };
-        card.MouseDown += (_, e) => ArrastarJanela(e);
-        Controls.Add(card);
-
-        var lblIntervalo = new Label
-        {
-            Text = "Intervalo entre cliques", Location = new Point(17, 12), AutoSize = true,
-            Font = new Font("Segoe UI", 9.4f, FontStyle.Bold), ForeColor = Color.FromArgb(59, 69, 63), BackColor = Color.White
-        };
-        lblIntervalo.MouseDown += (_, e) => ArrastarJanela(e);
-        card.Controls.Add(lblIntervalo);
-
-        _entrada.Location = new Point(17, 37);
-        _entrada.Size = new Size(280, 40);
+        // ----- Campo de intervalo -----
+        _entrada.Compacto = true;
+        _entrada.Location = new Point(7, 26);
+        _entrada.Size = new Size(72, 24);
         _entrada.Campo.Text = 1000.ToString("N0", CulturaBr);
         _entrada.Campo.KeyPress += (_, e) => { if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar)) e.Handled = true; };
         _entrada.Campo.TextChanged += (_, _) => IntervaloDigitado();
@@ -119,34 +101,27 @@ public sealed class MainForm : Form
             NormalizarIntervalo();
             _entrada.Campo.SelectAll();
         };
-        card.Controls.Add(_entrada);
+        Controls.Add(_entrada);
 
         var lblMs = new Label
         {
-            Text = "ms", Location = new Point(314, 48), AutoSize = true,
-            Font = new Font("Segoe UI", 10f), ForeColor = Cores.TextoSuave, BackColor = Color.White
+            Text = "ms", Location = new Point(84, 31), AutoSize = true,
+            Font = new Font("Segoe UI", 7.5f), ForeColor = Cores.TextoSuave, BackColor = Color.Transparent
         };
         lblMs.MouseDown += (_, e) => ArrastarJanela(e);
-        card.Controls.Add(lblMs);
+        Controls.Add(lblMs);
 
-        var btnMais = new BotaoSeta { ParaCima = true, Location = new Point(346, 38), Size = new Size(22, 17) };
+        var btnMais = new BotaoSeta { ParaCima = true, Compacto = true, Location = new Point(103, 27), Size = new Size(15, 10) };
         btnMais.Click += (_, _) => AjustarIntervalo(PassoIntervalo);
-        card.Controls.Add(btnMais);
-        var btnMenos = new BotaoSeta { ParaCima = false, Location = new Point(346, 59), Size = new Size(22, 17) };
+        Controls.Add(btnMais);
+        var btnMenos = new BotaoSeta { ParaCima = false, Compacto = true, Location = new Point(103, 39), Size = new Size(15, 10) };
         btnMenos.Click += (_, _) => AjustarIntervalo(-PassoIntervalo);
-        card.Controls.Add(btnMenos);
-
-        var lblDica = new Label
-        {
-            Text = "1000 ms = 1 segundo  ·  mínimo 10 ms", Location = new Point(17, 85), AutoSize = true,
-            Font = new Font("Segoe UI", 8.6f), ForeColor = Cores.TextoMudo, BackColor = Color.White
-        };
-        lblDica.MouseDown += (_, e) => ArrastarJanela(e);
-        card.Controls.Add(lblDica);
+        Controls.Add(btnMenos);
 
         // ----- Botão principal (controle com folga para o halo) -----
-        _btnToggle.Location = new Point(12, 204);
-        _btnToggle.Size = new Size(392, 68);
+        _btnToggle.Compacto = true;
+        _btnToggle.Location = new Point(5, 54);
+        _btnToggle.Size = new Size(115, 30);
         _btnToggle.AccessibleName = "Ligar ou desligar (F6)";
         _btnToggle.Click += (_, _) => Alternar();
         Controls.Add(_btnToggle);
@@ -166,7 +141,7 @@ public sealed class MainForm : Form
     {
         base.OnResize(e);
         if (Width <= 0 || Height <= 0) return;
-        using var path = Desenho.Arredondado(new RectangleF(0, 0, Width, Height), 16f);
+        using var path = Desenho.Arredondado(new RectangleF(0, 0, Width, Height), 10f);
         Region = new Region(path);
     }
 
@@ -190,6 +165,31 @@ public sealed class MainForm : Form
             return;
         }
         base.WndProc(ref m);
+        if (m.Msg == WM_GETMINMAXINFO && m.LParam != IntPtr.Zero)
+        {
+            // O Windows impõe largura mínima (~136 px) às janelas; reduz o mínimo rastreado para caber 125 px.
+            var info = Marshal.PtrToStructure<MinMaxInfo>(m.LParam);
+            info.ptMinTrackSize.X = 1;
+            info.ptMinTrackSize.Y = 1;
+            Marshal.StructureToPtr(info, m.LParam, false);
+        }
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct PontoNativo
+    {
+        public int X;
+        public int Y;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MinMaxInfo
+    {
+        public PontoNativo ptReserved;
+        public PontoNativo ptMaxSize;
+        public PontoNativo ptMaxPosition;
+        public PontoNativo ptMinTrackSize;
+        public PontoNativo ptMaxTrackSize;
     }
 
     protected override void OnFormClosing(FormClosingEventArgs e)
