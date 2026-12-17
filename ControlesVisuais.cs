@@ -64,53 +64,6 @@ internal sealed class LogoAutoClick : Control
     }
 }
 
-/// <summary>Botão da barra de título (minimizar / fechar) com estado de hover.</summary>
-internal sealed class BotaoTitulo : Control
-{
-    private bool _hover;
-    public TipoBotaoTitulo Tipo { get; set; }
-
-    public BotaoTitulo()
-    {
-        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
-            | ControlStyles.ResizeRedraw, true);
-        BackColor = Color.White;
-        Cursor = Cursors.Hand;
-        TabStop = false;
-    }
-
-    protected override void OnMouseEnter(EventArgs e) { _hover = true; Invalidate(); base.OnMouseEnter(e); }
-    protected override void OnMouseLeave(EventArgs e) { _hover = false; Invalidate(); base.OnMouseLeave(e); }
-
-    protected override void OnPaint(PaintEventArgs e)
-    {
-        var g = e.Graphics;
-        g.SmoothingMode = SmoothingMode.AntiAlias;
-        g.PixelOffsetMode = PixelOffsetMode.HighQuality;
-        var fechar = Tipo == TipoBotaoTitulo.Fechar;
-        if (_hover)
-        {
-            using var p = Desenho.Arredondado(new RectangleF(2, 2, Width - 4, Height - 4), 7f);
-            using var b = new SolidBrush(fechar ? Color.FromArgb(253, 232, 232) : Color.FromArgb(238, 242, 240));
-            g.FillPath(b, p);
-        }
-        using var caneta = new Pen(_hover ? (fechar ? Color.FromArgb(200, 30, 30) : Cores.TextoTitulo) : Color.FromArgb(154, 166, 160), 1.6f)
-        {
-            StartCap = LineCap.Round, EndCap = LineCap.Round
-        };
-        float cx = Width / 2f, cy = Height / 2f;
-        if (fechar)
-        {
-            g.DrawLine(caneta, cx - 4.5f, cy - 4.5f, cx + 4.5f, cy + 4.5f);
-            g.DrawLine(caneta, cx + 4.5f, cy - 4.5f, cx - 4.5f, cy + 4.5f);
-        }
-        else
-        {
-            g.DrawLine(caneta, cx - 5f, cy, cx + 5f, cy);
-        }
-    }
-}
-
 /// <summary>Botãozinho de seta (aumentar/diminuir intervalo).</summary>
 internal sealed class BotaoSeta : Control
 {
