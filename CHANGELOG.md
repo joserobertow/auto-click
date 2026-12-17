@@ -1,5 +1,11 @@
 # Changelog — Auto Click
 
+## [1.0.3] — 2026-12-17
+
+- Intervalo agora é configurado em **minutos** (unidade "m" no lugar de "ms"): padrão 1 minuto, faixa de 1 a 1.440 minutos (24 h).
+- Setas ▲▼ ajustam de 1 em 1 minuto; digitação aceita minutos inteiros com formatação pt-BR (`1.440`).
+- Conversão interna para milissegundos (`min × 60.000`) mantém o loop de clique inalterado.
+
 ## [1.0.2] — 2026-12-17
 
 - Mini widget: janela reduzida para 125×86 (30% do tamanho da 1.0.1).
