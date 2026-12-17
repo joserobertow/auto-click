@@ -1,4 +1,3 @@
-using System.Drawing.Drawing2D;
 using System.Globalization;
 using System.Runtime.InteropServices;
 
@@ -8,8 +7,8 @@ public sealed class MainForm : Form
 {
     private static readonly CultureInfo CulturaBr = new("pt-BR");
 
-    private const int Largura = 420;
-    private const int Altura = 620;
+    private const int Largura = 416;
+    private const int Altura = 288;
     private const int MinIntervalo = 10;
     private const int MaxIntervalo = 600000;
     private const int PassoIntervalo = 100;
@@ -19,16 +18,11 @@ public sealed class MainForm : Form
 
     private readonly EntradaNumero _entrada = new();
     private readonly BotaoGradiente _btnToggle = new();
-    private readonly BarraStatus _status = new();
-    private readonly CheckBoxVerde _chkTopo = new();
-    private readonly Label _lblRodape = new();
-    private readonly System.Windows.Forms.Timer _timerUi = new();
+    private readonly ContextMenuStrip _menu = new();
 
     private CancellationTokenSource? _cts;
     private volatile int _intervaloMs = 1000;
-    private long _cliques;
     private bool _rodando;
-    private bool _hotkeyOk;
 
     public MainForm()
     {
@@ -45,50 +39,47 @@ public sealed class MainForm : Form
         try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath) ?? SystemIcons.Application; }
         catch { Icon = SystemIcons.Application; }
 
+        MontarMenu();
         MontarInterface();
-
-        _timerUi.Interval = 200;
-        _timerUi.Tick += (_, _) => AtualizarStatus();
-        _timerUi.Start();
-
+        AplicarMenuATodos(this);
         AplicarEstado();
+    }
+
+    private void MontarMenu()
+    {
+        var itemTopo = new ToolStripMenuItem("Manter sempre no topo") { CheckOnClick = true };
+        itemTopo.CheckedChanged += (_, _) => TopMost = itemTopo.Checked;
+
+        var itemMin = new ToolStripMenuItem("Minimizar");
+        itemMin.Click += (_, _) => WindowState = FormWindowState.Minimized;
+
+        var itemFechar = new ToolStripMenuItem("Fechar");
+        itemFechar.Click += (_, _) => Close();
+
+        _menu.Items.Add(itemTopo);
+        _menu.Items.Add(new ToolStripSeparator());
+        _menu.Items.Add(itemMin);
+        _menu.Items.Add(itemFechar);
+    }
+
+    private void AplicarMenuATodos(Control raiz)
+    {
+        raiz.ContextMenuStrip = _menu;
+        foreach (Control filho in raiz.Controls) AplicarMenuATodos(filho);
     }
 
     private void MontarInterface()
     {
         MouseDown += (_, e) => ArrastarJanela(e);
 
-        // ----- Barra de título -----
-        var barra = new Panel { Location = new Point(0, 0), Size = new Size(Largura, 40), BackColor = Color.White };
-        barra.Paint += (_, e) =>
-        {
-            var g = e.Graphics;
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.PixelOffsetMode = PixelOffsetMode.HighQuality;
-            Desenho.IconeMini(g, 14f, 11f, 18f);
-            TextRenderer.DrawText(g, "Auto Click", new Font("Segoe UI", 9.4f, FontStyle.Bold), new Rectangle(40, 0, 220, 40),
-                Cores.TextoTitulo, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
-            using var linha = new SolidBrush(Cores.BordaCartao);
-            g.FillRectangle(linha, 0, barra.Height - 1, barra.Width, 1);
-        };
-        barra.MouseDown += (_, e) => ArrastarJanela(e);
-
-        var btnFechar = new BotaoTitulo { Tipo = TipoBotaoTitulo.Fechar, Location = new Point(Largura - 44, 6), Size = new Size(34, 28) };
-        btnFechar.Click += (_, _) => Close();
-        var btnMin = new BotaoTitulo { Tipo = TipoBotaoTitulo.Minimizar, Location = new Point(Largura - 80, 6), Size = new Size(34, 28) };
-        btnMin.Click += (_, _) => WindowState = FormWindowState.Minimized;
-        barra.Controls.Add(btnFechar);
-        barra.Controls.Add(btnMin);
-        Controls.Add(barra);
-
         // ----- Cabeçalho -----
-        var logo = new LogoAutoClick { Location = new Point(28, 68), Size = new Size(52, 52) };
+        var logo = new LogoAutoClick { Location = new Point(16, 16), Size = new Size(52, 52) };
         logo.MouseDown += (_, e) => ArrastarJanela(e);
         Controls.Add(logo);
 
         var lblTitulo = new Label
         {
-            Text = "Auto Click", Location = new Point(94, 67), AutoSize = true,
+            Text = "Auto Click", Location = new Point(80, 15), AutoSize = true,
             Font = new Font("Segoe UI", 14.25f, FontStyle.Bold), ForeColor = Cores.TextoEscuro, BackColor = Color.Transparent
         };
         lblTitulo.MouseDown += (_, e) => ArrastarJanela(e);
@@ -96,24 +87,27 @@ public sealed class MainForm : Form
 
         var lblSub = new Label
         {
-            Text = "Clique automático com o botão esquerdo do mouse", Location = new Point(95, 98), AutoSize = true,
+            Text = "Clique automático com o botão esquerdo do mouse", Location = new Point(81, 46), AutoSize = true,
             Font = new Font("Segoe UI", 9.4f), ForeColor = Cores.TextoSuave, BackColor = Color.Transparent
         };
         lblSub.MouseDown += (_, e) => ArrastarJanela(e);
         Controls.Add(lblSub);
 
         // ----- Cartão do intervalo -----
-        var card = new PainelCartao { Location = new Point(28, 142), Size = new Size(364, 124) };
+        var card = new PainelCartao { Location = new Point(16, 84), Size = new Size(384, 110) };
+        card.MouseDown += (_, e) => ArrastarJanela(e);
         Controls.Add(card);
 
-        card.Controls.Add(new Label
+        var lblIntervalo = new Label
         {
-            Text = "Intervalo entre cliques", Location = new Point(18, 14), AutoSize = true,
+            Text = "Intervalo entre cliques", Location = new Point(17, 12), AutoSize = true,
             Font = new Font("Segoe UI", 9.4f, FontStyle.Bold), ForeColor = Color.FromArgb(59, 69, 63), BackColor = Color.White
-        });
+        };
+        lblIntervalo.MouseDown += (_, e) => ArrastarJanela(e);
+        card.Controls.Add(lblIntervalo);
 
-        _entrada.Location = new Point(18, 43);
-        _entrada.Size = new Size(266, 40);
+        _entrada.Location = new Point(17, 37);
+        _entrada.Size = new Size(280, 40);
         _entrada.Campo.Text = 1000.ToString("N0", CulturaBr);
         _entrada.Campo.KeyPress += (_, e) => { if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar)) e.Handled = true; };
         _entrada.Campo.TextChanged += (_, _) => IntervaloDigitado();
@@ -127,51 +121,35 @@ public sealed class MainForm : Form
         };
         card.Controls.Add(_entrada);
 
-        card.Controls.Add(new Label
+        var lblMs = new Label
         {
-            Text = "ms", Location = new Point(294, 52), AutoSize = true,
+            Text = "ms", Location = new Point(314, 48), AutoSize = true,
             Font = new Font("Segoe UI", 10f), ForeColor = Cores.TextoSuave, BackColor = Color.White
-        });
+        };
+        lblMs.MouseDown += (_, e) => ArrastarJanela(e);
+        card.Controls.Add(lblMs);
 
-        var btnMais = new BotaoSeta { ParaCima = true, Location = new Point(324, 44), Size = new Size(22, 17) };
+        var btnMais = new BotaoSeta { ParaCima = true, Location = new Point(346, 38), Size = new Size(22, 17) };
         btnMais.Click += (_, _) => AjustarIntervalo(PassoIntervalo);
         card.Controls.Add(btnMais);
-        var btnMenos = new BotaoSeta { ParaCima = false, Location = new Point(324, 65), Size = new Size(22, 17) };
+        var btnMenos = new BotaoSeta { ParaCima = false, Location = new Point(346, 59), Size = new Size(22, 17) };
         btnMenos.Click += (_, _) => AjustarIntervalo(-PassoIntervalo);
         card.Controls.Add(btnMenos);
 
-        card.Controls.Add(new Label
+        var lblDica = new Label
         {
-            Text = "1000 ms = 1 segundo  ·  mínimo 10 ms", Location = new Point(18, 92), AutoSize = true,
+            Text = "1000 ms = 1 segundo  ·  mínimo 10 ms", Location = new Point(17, 85), AutoSize = true,
             Font = new Font("Segoe UI", 8.6f), ForeColor = Cores.TextoMudo, BackColor = Color.White
-        });
+        };
+        lblDica.MouseDown += (_, e) => ArrastarJanela(e);
+        card.Controls.Add(lblDica);
 
         // ----- Botão principal (controle com folga para o halo) -----
-        _btnToggle.Location = new Point(24, 283);
-        _btnToggle.Size = new Size(372, 68);
+        _btnToggle.Location = new Point(12, 204);
+        _btnToggle.Size = new Size(392, 68);
+        _btnToggle.AccessibleName = "Ligar ou desligar (F6)";
         _btnToggle.Click += (_, _) => Alternar();
         Controls.Add(_btnToggle);
-
-        // ----- Status, checkbox e rodapé -----
-        _status.Location = new Point(28, 366);
-        _status.Size = new Size(364, 42);
-        Controls.Add(_status);
-
-        _chkTopo.Text = "Manter esta janela sempre no topo";
-        _chkTopo.Location = new Point(28, 430);
-        _chkTopo.Size = new Size(364, 22);
-        _chkTopo.CheckedChanged += (_, _) => TopMost = _chkTopo.Checked;
-        Controls.Add(_chkTopo);
-
-        _lblRodape.Text = "O clique vai para a posição atual do cursor. F6 liga/desliga de qualquer janela.\nO app não clica sobre ele mesmo.";
-        _lblRodape.Location = new Point(28, 544);
-        _lblRodape.Size = new Size(364, 56);
-        _lblRodape.TextAlign = ContentAlignment.MiddleCenter;
-        _lblRodape.Font = new Font("Segoe UI", 8.6f);
-        _lblRodape.ForeColor = Cores.TextoMudo;
-        _lblRodape.BackColor = Color.Transparent;
-        _lblRodape.MouseDown += (_, e) => ArrastarJanela(e);
-        Controls.Add(_lblRodape);
     }
 
     protected override CreateParams CreateParams
@@ -188,16 +166,14 @@ public sealed class MainForm : Form
     {
         base.OnResize(e);
         if (Width <= 0 || Height <= 0) return;
-        using var path = Desenho.Arredondado(new RectangleF(0, 0, Width, Height), 18f);
+        using var path = Desenho.Arredondado(new RectangleF(0, 0, Width, Height), 16f);
         Region = new Region(path);
     }
 
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
-        _hotkeyOk = RegisterHotKey(Handle, HOTKEY_ID, 0, VK_F6);
-        if (!_hotkeyOk)
-            _lblRodape.Text = "O clique vai para a posição atual do cursor. Atalho F6 indisponível (outra janela usa a tecla).\nO app não clica sobre ele mesmo.";
+        RegisterHotKey(Handle, HOTKEY_ID, 0, VK_F6);
     }
 
     protected override void OnHandleDestroyed(EventArgs e)
@@ -219,7 +195,6 @@ public sealed class MainForm : Form
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
         Parar();
-        _timerUi.Stop();
         base.OnFormClosing(e);
     }
 
@@ -241,7 +216,6 @@ public sealed class MainForm : Form
         if (_rodando) return;
         NormalizarIntervalo();
         _rodando = true;
-        Interlocked.Exchange(ref _cliques, 0);
         _cts = new CancellationTokenSource();
         var token = _cts.Token;
 
@@ -250,10 +224,7 @@ public sealed class MainForm : Form
             while (!token.IsCancellationRequested)
             {
                 if (!MouseHelper.CursorSobreOProprioApp())
-                {
                     MouseHelper.CliqueEsquerdo();
-                    Interlocked.Increment(ref _cliques);
-                }
 
                 var espera = Math.Max(MinIntervalo, _intervaloMs);
                 try { await Task.Delay(espera, token); }
@@ -279,14 +250,6 @@ public sealed class MainForm : Form
         _btnToggle.Texto = _rodando ? "Desligar" : "Ligar";
         _btnToggle.Acento = _rodando ? AcentoBotao.Vermelho : AcentoBotao.Verde;
         _btnToggle.Icone = _rodando ? IconeBotao.Stop : IconeBotao.Play;
-        AtualizarStatus();
-    }
-
-    private void AtualizarStatus()
-    {
-        _status.Rodando = _rodando;
-        _status.Texto = _rodando ? $"Clicando a cada {_intervaloMs} ms…" : "Parado. Posicione o cursor e aperte F6.";
-        _status.Contador = Interlocked.Read(ref _cliques);
     }
 
     private void IntervaloDigitado()
@@ -301,10 +264,7 @@ public sealed class MainForm : Form
             return;
         }
         if (TentarLerIntervalo(texto, out var valor))
-        {
             _intervaloMs = valor;
-            AtualizarStatus();
-        }
     }
 
     private static bool TentarLerIntervalo(string texto, out int valor)
@@ -327,7 +287,6 @@ public sealed class MainForm : Form
         _intervaloMs = valor;
         var formatado = valor.ToString("N0", CulturaBr);
         if (_entrada.Campo.Text != formatado) _entrada.Campo.Text = formatado;
-        AtualizarStatus();
     }
 
     private void AjustarIntervalo(int delta)
@@ -336,7 +295,6 @@ public sealed class MainForm : Form
         var valor = Math.Clamp(atual + delta, MinIntervalo, MaxIntervalo);
         _intervaloMs = valor;
         _entrada.Campo.Text = valor.ToString("N0", CulturaBr);
-        AtualizarStatus();
     }
 
     [DllImport("user32.dll")]
