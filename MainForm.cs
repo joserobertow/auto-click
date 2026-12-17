@@ -9,9 +9,10 @@ public sealed class MainForm : Form
 
     private const int Largura = 125;
     private const int Altura = 86;
-    private const int MinIntervalo = 10;
-    private const int MaxIntervalo = 600000;
-    private const int PassoIntervalo = 100;
+    private const int MinMinutos = 1;
+    private const int MaxMinutos = 1440;
+    private const int PassoMinutos = 1;
+    private const int MsPorMinuto = 60000;
     private const int HOTKEY_ID = 1;
     private const int WM_HOTKEY = 0x0312;
     private const int WM_GETMINMAXINFO = 0x0024;
@@ -22,7 +23,7 @@ public sealed class MainForm : Form
     private readonly ContextMenuStrip _menu = new();
 
     private CancellationTokenSource? _cts;
-    private volatile int _intervaloMs = 1000;
+    private volatile int _intervaloMs = MsPorMinuto;
     private bool _rodando;
 
     public MainForm()
@@ -90,7 +91,7 @@ public sealed class MainForm : Form
         _entrada.Compacto = true;
         _entrada.Location = new Point(7, 26);
         _entrada.Size = new Size(72, 24);
-        _entrada.Campo.Text = 1000.ToString("N0", CulturaBr);
+        _entrada.Campo.Text = 1.ToString("N0", CulturaBr);
         _entrada.Campo.KeyPress += (_, e) => { if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar)) e.Handled = true; };
         _entrada.Campo.TextChanged += (_, _) => IntervaloDigitado();
         _entrada.Campo.Leave += (_, _) => NormalizarIntervalo();
@@ -103,19 +104,19 @@ public sealed class MainForm : Form
         };
         Controls.Add(_entrada);
 
-        var lblMs = new Label
+        var lblUnidade = new Label
         {
-            Text = "ms", Location = new Point(84, 31), AutoSize = true,
+            Text = "m", Location = new Point(86, 31), AutoSize = true,
             Font = new Font("Segoe UI", 7.5f), ForeColor = Cores.TextoSuave, BackColor = Color.Transparent
         };
-        lblMs.MouseDown += (_, e) => ArrastarJanela(e);
-        Controls.Add(lblMs);
+        lblUnidade.MouseDown += (_, e) => ArrastarJanela(e);
+        Controls.Add(lblUnidade);
 
         var btnMais = new BotaoSeta { ParaCima = true, Compacto = true, Location = new Point(103, 27), Size = new Size(15, 10) };
-        btnMais.Click += (_, _) => AjustarIntervalo(PassoIntervalo);
+        btnMais.Click += (_, _) => AjustarIntervalo(PassoMinutos);
         Controls.Add(btnMais);
         var btnMenos = new BotaoSeta { ParaCima = false, Compacto = true, Location = new Point(103, 39), Size = new Size(15, 10) };
-        btnMenos.Click += (_, _) => AjustarIntervalo(-PassoIntervalo);
+        btnMenos.Click += (_, _) => AjustarIntervalo(-PassoMinutos);
         Controls.Add(btnMenos);
 
         // ----- Botão principal (controle com folga para o halo) -----
@@ -226,7 +227,7 @@ public sealed class MainForm : Form
                 if (!MouseHelper.CursorSobreOProprioApp())
                     MouseHelper.CliqueEsquerdo();
 
-                var espera = Math.Max(MinIntervalo, _intervaloMs);
+                var espera = Math.Max(1, _intervaloMs);
                 try { await Task.Delay(espera, token); }
                 catch (TaskCanceledException) { break; }
             }
@@ -263,38 +264,38 @@ public sealed class MainForm : Form
             _entrada.Campo.SelectionStart = Math.Min(pos, limpo.Length);
             return;
         }
-        if (TentarLerIntervalo(texto, out var valor))
-            _intervaloMs = valor;
+        if (TentarLerMinutos(texto, out var minutos))
+            _intervaloMs = minutos * MsPorMinuto;
     }
 
-    private static bool TentarLerIntervalo(string texto, out int valor)
+    private static bool TentarLerMinutos(string texto, out int minutos)
     {
-        valor = 0;
+        minutos = 0;
         var digitos = new string((texto ?? "").Where(char.IsDigit).ToArray());
         if (digitos.Length == 0 || digitos.Length > 7) return false;
         if (!int.TryParse(digitos, NumberStyles.None, CultureInfo.InvariantCulture, out var v)) return false;
-        if (v < MinIntervalo || v > MaxIntervalo) return false;
-        valor = v;
+        if (v < MinMinutos || v > MaxMinutos) return false;
+        minutos = v;
         return true;
     }
 
     private void NormalizarIntervalo()
     {
         var digitos = new string((_entrada.Campo.Text ?? "").Where(char.IsDigit).ToArray());
-        var valor = _intervaloMs;
-        if (int.TryParse(digitos, NumberStyles.None, CultureInfo.InvariantCulture, out var v)) valor = v;
-        valor = Math.Clamp(valor, MinIntervalo, MaxIntervalo);
-        _intervaloMs = valor;
-        var formatado = valor.ToString("N0", CulturaBr);
+        var minutos = _intervaloMs / MsPorMinuto;
+        if (int.TryParse(digitos, NumberStyles.None, CultureInfo.InvariantCulture, out var v)) minutos = v;
+        minutos = Math.Clamp(minutos, MinMinutos, MaxMinutos);
+        _intervaloMs = minutos * MsPorMinuto;
+        var formatado = minutos.ToString("N0", CulturaBr);
         if (_entrada.Campo.Text != formatado) _entrada.Campo.Text = formatado;
     }
 
-    private void AjustarIntervalo(int delta)
+    private void AjustarIntervalo(int deltaMinutos)
     {
-        if (!TentarLerIntervalo(_entrada.Campo.Text, out var atual)) atual = _intervaloMs;
-        var valor = Math.Clamp(atual + delta, MinIntervalo, MaxIntervalo);
-        _intervaloMs = valor;
-        _entrada.Campo.Text = valor.ToString("N0", CulturaBr);
+        if (!TentarLerMinutos(_entrada.Campo.Text, out var atual)) atual = _intervaloMs / MsPorMinuto;
+        var minutos = Math.Clamp(atual + deltaMinutos, MinMinutos, MaxMinutos);
+        _intervaloMs = minutos * MsPorMinuto;
+        _entrada.Campo.Text = minutos.ToString("N0", CulturaBr);
     }
 
     [DllImport("user32.dll")]
