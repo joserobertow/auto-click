@@ -9,7 +9,7 @@
     <RootNamespace>AutoClick</RootNamespace>
     <Product>Auto Click</Product>
     <AssemblyTitle>Auto Click</AssemblyTitle>
-    <Version>1.0.2</Version>
+    <Version>1.0.3</Version>
     <ApplicationIcon>app.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
