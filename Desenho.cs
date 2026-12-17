@@ -22,7 +22,6 @@ internal static class Cores
 
 internal enum AcentoBotao { Verde, Vermelho }
 internal enum IconeBotao { Play, Stop }
-internal enum TipoBotaoTitulo { Minimizar, Fechar }
 
 /// <summary>Funções auxiliares de desenho vetorial (cantos arredondados, logo, cores).</summary>
 internal static class Desenho
@@ -68,20 +67,5 @@ internal static class Desenho
             var cx = x + w / 2f;
             g.DrawLine(caneta, cx, y, cx, y + raio * 1.25f);
         }
-    }
-
-    /// <summary>Ícone pequeno (18px) da barra de título: quadradinho verde com mouse branco.</summary>
-    public static void IconeMini(Graphics g, float x, float y, float tamanho)
-    {
-        var s = tamanho / 24f;
-        var estado = g.Save();
-        g.TranslateTransform(x, y);
-        g.ScaleTransform(s, s);
-        using (var p = Arredondado(new RectangleF(0, 0, 24, 24), 6.5f))
-        using (var grad = new LinearGradientBrush(new RectangleF(0, 0, 24, 24), Color.FromArgb(28, 170, 116), Color.FromArgb(13, 122, 82), 45f))
-            g.FillPath(grad, p);
-        using (var caneta = new Pen(Color.White, 2f) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
-            Mouse(g, caneta, 6.5f, 3f, 11f, 17.5f, 5.5f, true);
-        g.Restore(estado);
     }
 }
