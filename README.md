@@ -13,7 +13,7 @@ Baixe o executável na página de releases:
 ## Como usar
 
 1. Abra o **Auto Click**.
-2. Escolha o **intervalo entre cliques** em milissegundos (`1000 ms = 1 segundo`, mínimo `10 ms`). Use as setas ▲▼ (passo de 100 ms) ou digite o valor.
+2. Escolha o **intervalo entre cliques** em **minutos** (padrão `1 m`, mínimo `1 m`, máximo `1.440 m` = 24 h). Use as setas ▲▼ (passo de 1 minuto) ou digite o valor.
 3. Posicione o cursor onde deseja clicar e clique em **▶ Ligar** — ou aperte **F6** de qualquer janela/programa.
 4. Para parar, clique em **⏹ Desligar** ou aperte **F6** novamente.
 5. Para fechar, clique com o **botão direito** na janela → **Fechar** (ou use `Alt+F4`).
@@ -24,8 +24,8 @@ O clique é enviado para a **posição atual do cursor**; o app não move o mous
 
 - **Clique só do botão esquerdo** (pressiona e solta), sem deslocar o cursor.
 - **Atalho global F6** para ligar/desligar com qualquer programa em foco.
-- **Intervalo ajustável ao vivo** (10 ms a 600.000 ms), com formatação pt-BR (`1.000`).
-- Mini widget: janela 125×86 sem borda, cantos arredondados, logo + título, campo de intervalo com “ms” e setas ▲▼, e botão em gradiente (verde ligar / vermelho desligar).
+- **Intervalo ajustável ao vivo** em minutos (1 a 1.440 min), com formatação pt-BR (`1.440`).
+- Mini widget: janela 125×86 sem borda, cantos arredondados, logo + título, campo de intervalo com “m” e setas ▲▼, e botão em gradiente (verde ligar / vermelho desligar).
 - Arrastar pela janela (cabeçalho ou área vazia).
 - Menu de contexto (botão direito): **Manter sempre no topo**, **Minimizar** e **Fechar**.
 - **Não move o mouse** e ignora cliques quando o cursor está sobre a janela do app.
