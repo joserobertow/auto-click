@@ -25,8 +25,8 @@ O clique é enviado para a **posição atual do cursor**; o app não move o mous
 - **Clique só do botão esquerdo** (pressiona e solta), sem deslocar o cursor.
 - **Atalho global F6** para ligar/desligar com qualquer programa em foco.
 - **Intervalo ajustável ao vivo** (10 ms a 600.000 ms), com formatação pt-BR (`1.000`).
-- Interface compacta: janela 416×288 sem borda, cantos arredondados, logo/ícone personalizado, botão em gradiente (verde ligar / vermelho desligar) e cartão de intervalo estilizado.
-- Arrastar pela janela (cabeçalho ou cartão).
+- Mini widget: janela 125×86 sem borda, cantos arredondados, logo + título, campo de intervalo com “ms” e setas ▲▼, e botão em gradiente (verde ligar / vermelho desligar).
+- Arrastar pela janela (cabeçalho ou área vazia).
 - Menu de contexto (botão direito): **Manter sempre no topo**, **Minimizar** e **Fechar**.
 - **Não move o mouse** e ignora cliques quando o cursor está sobre a janela do app.
 
@@ -57,10 +57,10 @@ O executável gerado é `publish\AutoClick.exe` (distribuído na release como `A
 .
 ├── AutoClick.csproj       # projeto .NET 8 WinForms (gera AutoClick.exe)
 ├── Program.cs             # ponto de entrada (DPI, estilos visuais)
-├── MainForm.cs            # janela compacta sem borda 416x288, lógica do clique, F6, intervalo e menu de contexto
+├── MainForm.cs            # mini widget sem borda 125x86, lógica do clique, F6, intervalo e menu de contexto
 ├── MouseHelper.cs         # SendInput (clique esquerdo) + detecção de cursor sobre o próprio app
 ├── Desenho.cs             # paleta de cores, caminhos arredondados e mouse vetorial
-├── ControlesVisuais.cs    # cartão arredondado, logo 52px e botão seta
+├── ControlesVisuais.cs    # logo e botão seta
 ├── ControlesDados.cs      # campo de intervalo estilizado
 ├── BotaoGradiente.cs      # botão principal em gradiente (Ligar/Desligar) com halo e ícone
 ├── app.ico / app.png      # ícone do executável/janela e logo exibido no cabeçalho
