@@ -2,7 +2,7 @@ using System.Drawing.Drawing2D;
 
 namespace AutoClick;
 
-/// <summary>Campo de intervalo em ms: caixa arredondada com borda que destaca ao focar.</summary>
+/// <summary>Campo de intervalo em minutos: caixa arredondada com borda que destaca ao focar.</summary>
 internal sealed class EntradaNumero : Control
 {
     public TextBox Campo { get; } = new();
@@ -32,7 +32,7 @@ internal sealed class EntradaNumero : Control
         Campo.BackColor = Color.White;
         Campo.ForeColor = Cores.TextoEscuro;
         Campo.Font = new Font("Segoe UI", 11.25f, FontStyle.Bold);
-        Campo.AccessibleName = "Intervalo entre cliques em milissegundos";
+        Campo.AccessibleName = "Intervalo entre cliques em minutos";
         Campo.GotFocus += (_, _) => { _foco = true; Invalidate(); };
         Campo.LostFocus += (_, _) => { _foco = false; Invalidate(); };
         Controls.Add(Campo);
