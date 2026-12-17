@@ -16,6 +16,7 @@ internal sealed class BotaoGradiente : Control
     public string Atalho { get => _atalho; set { _atalho = value; Invalidate(); } }
     public AcentoBotao Acento { get => _acento; set { _acento = value; Invalidate(); } }
     public IconeBotao Icone { get => _icone; set { _icone = value; Invalidate(); } }
+    public bool Compacto { get; set; }
 
     public BotaoGradiente()
     {
@@ -44,44 +45,54 @@ internal sealed class BotaoGradiente : Control
         if (_hover) { c1 = Desenho.Clarear(c1, 0.10f); c2 = Desenho.Clarear(c2, 0.10f); }
         if (_pressionado) { c1 = Desenho.Escurecer(c1, 0.10f); c2 = Desenho.Escurecer(c2, 0.10f); }
 
-        // O controle tem 4px de folga lateral e 10px embaixo para o halo/sombra.
-        var corpo = new RectangleF(4f, 2f, Width - 8f, Height - 12f);
-        for (int i = 4; i >= 1; i--)
+        // O controle tem folga lateral em volta do corpo para o halo/sombra.
+        var corpo = Compacto
+            ? new RectangleF(2f, 1f, Width - 4f, Height - 7f)
+            : new RectangleF(4f, 2f, Width - 8f, Height - 12f);
+        var raio = Compacto ? 7f : 14f;
+
+        var passos = Compacto ? 3 : 4;
+        var fator = Compacto ? 0.6f : 0.9f;
+        var desloc = Compacto ? 1.5f : 3f;
+        var alfa = Compacto ? 30 : 22;
+        for (int i = passos; i >= 1; i--)
         {
-            var sr = RectangleF.Inflate(corpo, i * 0.9f, i * 0.9f);
-            sr.Offset(0, 3f);
-            using var sp = Desenho.Arredondado(sr, 14f + i * 0.9f);
-            using var sb = new SolidBrush(Color.FromArgb(22, c2));
+            var sr = RectangleF.Inflate(corpo, i * fator, i * fator);
+            sr.Offset(0, desloc);
+            using var sp = Desenho.Arredondado(sr, raio + i * fator);
+            using var sb = new SolidBrush(Color.FromArgb(alfa, c2));
             g.FillPath(sb, sp);
         }
 
-        using var path = Desenho.Arredondado(corpo, 14f);
+        using var path = Desenho.Arredondado(corpo, raio);
         using (var grad = new LinearGradientBrush(RectangleF.Inflate(corpo, 1f, 1f), c1, c2, 45f))
             g.FillPath(grad, path);
 
         // Realce sutil no topo
         var estadoClipe = g.Save();
-        using (var p2 = Desenho.Arredondado(corpo, 14f))
+        using (var p2 = Desenho.Arredondado(corpo, raio))
         {
             g.SetClip(p2);
             var rectBrilho = new RectangleF(corpo.X, corpo.Y, corpo.Width, corpo.Height * 0.55f);
-            using var brilho = new LinearGradientBrush(rectBrilho, Color.FromArgb(38, 255, 255, 255), Color.FromArgb(0, 255, 255, 255), 90f);
+            using var brilho = new LinearGradientBrush(rectBrilho, Color.FromArgb(Compacto ? 30 : 38, 255, 255, 255), Color.FromArgb(0, 255, 255, 255), 90f);
             g.FillRectangle(brilho, rectBrilho);
         }
         g.Restore(estadoClipe);
 
         // Conteúdo centralizado: ícone + texto + atalho
-        using var fonte = new Font("Segoe UI", 12f, FontStyle.Bold);
-        using var fonteAtalho = new Font("Segoe UI", 10.5f, FontStyle.Bold);
+        using var fonte = new Font("Segoe UI", Compacto ? 8.25f : 12f, FontStyle.Bold);
+        using var fonteAtalho = new Font("Segoe UI", Compacto ? 7.25f : 10.5f, FontStyle.Bold);
         using var fmt = new StringFormat(StringFormat.GenericTypographic) { LineAlignment = StringAlignment.Center, FormatFlags = StringFormatFlags.NoWrap };
-        const float tamIcone = 16f;
-        const float gapIcone = 10f;
+        var tamIcone = Compacto ? 8f : 16f;
+        var gapIcone = Compacto ? 4f : 10f;
+        var gapAtalho = Compacto ? 2.5f : 5f;
         var larguraTexto = g.MeasureString(_texto, fonte, 1000, fmt).Width;
         var larguraAtalho = g.MeasureString(_atalho, fonteAtalho, 1000, fmt).Width;
-        var total = tamIcone + gapIcone + larguraTexto + 5f + larguraAtalho;
+        var total = tamIcone + gapIcone + larguraTexto + gapAtalho + larguraAtalho;
         var x0 = corpo.X + (corpo.Width - total) / 2f;
         var cy = corpo.Y + corpo.Height / 2f;
         var yIcone = cy - tamIcone / 2f;
+        var k = tamIcone / 16f;
 
         using (var branco = new SolidBrush(Color.White))
         {
@@ -89,19 +100,19 @@ internal sealed class BotaoGradiente : Control
             {
                 g.FillPolygon(branco, new[]
                 {
-                    new PointF(x0 + 2f, yIcone + 0.5f),
-                    new PointF(x0 + 14.5f, yIcone + 8f),
-                    new PointF(x0 + 2f, yIcone + 15.5f)
+                    new PointF(x0 + 2f * k, yIcone + 0.5f * k),
+                    new PointF(x0 + 14.5f * k, yIcone + 8f * k),
+                    new PointF(x0 + 2f * k, yIcone + 15.5f * k)
                 });
             }
             else
             {
-                using var pStop = Desenho.Arredondado(new RectangleF(x0 + 1f, yIcone + 1f, 14f, 14f), 3f);
+                using var pStop = Desenho.Arredondado(new RectangleF(x0 + 1f * k, yIcone + 1f * k, 14f * k, 14f * k), 3f * k);
                 g.FillPath(branco, pStop);
             }
             g.DrawString(_texto, fonte, branco, new RectangleF(x0 + tamIcone + gapIcone, corpo.Y, larguraTexto + 6f, corpo.Height), fmt);
         }
         using (var atalhoBrush = new SolidBrush(Color.FromArgb(190, 255, 255, 255)))
-            g.DrawString(_atalho, fonteAtalho, atalhoBrush, new RectangleF(x0 + tamIcone + gapIcone + larguraTexto + 5f, corpo.Y + 1f, larguraAtalho + 6f, corpo.Height), fmt);
+            g.DrawString(_atalho, fonteAtalho, atalhoBrush, new RectangleF(x0 + tamIcone + gapIcone + larguraTexto + gapAtalho, corpo.Y + (Compacto ? 0.5f : 1f), larguraAtalho + 6f, corpo.Height), fmt);
     }
 }
